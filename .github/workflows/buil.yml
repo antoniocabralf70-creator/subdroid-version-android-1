@@ -17,6 +17,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Remover restos do projeto antigo
+        shell: bash
+        run: |
+          # mantém somente os arquivos Kotlin do app novo
+          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|ui/Ui|ui/TouchControlsView)\.kt$'
+          find app/src -name '*.kt' -o -name '*.java' | grep -Ev "$KEEP" | xargs -r rm -v
+          rm -fv build.gradle settings.gradle app/build.gradle compatibility/build.gradle core/build.gradle native/build.gradle
+          find app/src -type d -empty -delete
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v3
@@ -34,6 +42,14 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Remover restos do projeto antigo
+        shell: bash
+        run: |
+          # mantém somente os arquivos Kotlin do app novo
+          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|ui/Ui|ui/TouchControlsView)\.kt$'
+          find app/src -name '*.kt' -o -name '*.java' | grep -Ev "$KEEP" | xargs -r rm -v
+          rm -fv build.gradle settings.gradle app/build.gradle compatibility/build.gradle core/build.gradle native/build.gradle
+          find app/src -type d -empty -delete
 
       - name: Preparar Java 17
         uses: actions/setup-java@v4
