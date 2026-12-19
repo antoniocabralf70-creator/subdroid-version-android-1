@@ -81,4 +81,4 @@ jobs:
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
           unzip -l "$APK" | grep -E "lib/.*\.so|box64" || true
           unzip -l "$APK" | grep -q "assets/box64-glibc.tar.xz"
-          unzip -l "$APK" | gr
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libsubdroid_native.so"
