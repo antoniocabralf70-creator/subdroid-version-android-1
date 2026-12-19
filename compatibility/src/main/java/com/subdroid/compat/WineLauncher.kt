@@ -74,7 +74,7 @@ class WineLauncher(private val ctx: Context, private val runtime: RuntimeManager
     private fun checkBasics(): String? {
         runtime.ensureDirs()
         if (!NativeBridge.isLoaded) return "Biblioteca nativa do SubDroid não carregou (ABI: ${NativeBridge.abi()}). O app exige arm64-v8a."
-        if (!runtime.box64.isFile) return "Box64 não está no APK (a etapa experimental do workflow falhou ou foi pulada). Veja docs/LIMITATIONS.md."
+                if (!runtime.ensureBox64()) return "Box64 não está no APK (asset box64-glibc.tar.xz ausente). Gere com native/scripts/build_box64.sh. Veja docs/LIMITATIONS.md."
         if (runtime.wineBinary == null) return "Wine não encontrado. Importe um pacote de runtime em CONFIGURAÇÕES (docs/RUNTIME_PACK.md)."
         return null
     }
