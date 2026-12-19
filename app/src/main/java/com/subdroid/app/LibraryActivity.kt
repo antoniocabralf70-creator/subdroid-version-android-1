@@ -20,13 +20,7 @@ class LibraryActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val add = NeonButton(this, "ADICIONAR PASTA").apply {
-            setOnClickListener {
-                startActivityForResult(Intent(this@LibraryActivity, FileBrowserActivity::class.java)
-                    .putExtra(FileBrowserActivity.EXTRA_MODE, FileBrowserActivity.MODE_FOLDER)
-                    .putExtra(FileBrowserActivity.EXTRA_TITLE, "ADICIONAR PASTA DE JOGO"), REQ_ADD)
-            }
-        }
+        val add = NeonButton(this, "ADICIONAR PASTA").apply { setOnClickListener { pickFolderSystem(REQ_ADD) } }
         setContentView(scaffold("BIBLIOTECA", list, add))
     }
 
@@ -81,7 +75,6 @@ class LibraryActivity : BaseActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_ADD && resultCode == RESULT_OK)
-            data?.getStringExtra(FileBrowserActivity.EXTRA_PATH)?.let { GameStore(this).add(it) }
+        if (requestCode == REQ_ADD) folderFromResult(resultCode, data)?.let { GameStore(this).add(it) }
     }
 }
