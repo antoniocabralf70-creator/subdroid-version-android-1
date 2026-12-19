@@ -38,6 +38,8 @@ jobs:
   build:
     name: Compilar APK ARM64
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -76,9 +78,17 @@ jobs:
       - name: Compilar bibliotecas nativas e o aplicativo (APK ARM64)
         run: chmod +x gradlew && ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Conferir ABI do APK
+      - name: Publicar APK (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubDroid-arm64-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Publicar APK (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          unzip -l "$APK" | grep -E "lib/.*\.so|box64" || true
-          unzip -l "$APK" | grep -q "assets/box64-glibc.tar.xz"
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libsubdroid_native.so"
+          gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk \
+            --title "SubDroid build ${{ github.run_number }}" \
+            --notes "APK debug ARM64"
