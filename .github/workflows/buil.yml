@@ -20,8 +20,7 @@ jobs:
       - name: Remover restos do projeto antigo
         shell: bash
         run: |
-          # mantém somente os arquivos Kotlin do app novo
-          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|ui/Ui|ui/TouchControlsView)\.kt$'
+          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|PickerSupport|ui/Ui|ui/TouchControlsView)\.kt$'
           find app/src -name '*.kt' -o -name '*.java' | grep -Ev "$KEEP" | xargs -r rm -v
           rm -fv build.gradle settings.gradle app/build.gradle compatibility/build.gradle core/build.gradle native/build.gradle
           find app/src -type d -empty -delete
@@ -45,8 +44,7 @@ jobs:
       - name: Remover restos do projeto antigo
         shell: bash
         run: |
-          # mantém somente os arquivos Kotlin do app novo
-          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|ui/Ui|ui/TouchControlsView)\.kt$'
+          KEEP='/com/subdroid/app/(MainActivity|LibraryActivity|FileBrowserActivity|ReportActivity|SettingsActivity|ControlsActivity|GameActivity|AboutActivity|PickerSupport|ui/Ui|ui/TouchControlsView)\.kt$'
           find app/src -name '*.kt' -o -name '*.java' | grep -Ev "$KEEP" | xargs -r rm -v
           rm -fv build.gradle settings.gradle app/build.gradle compatibility/build.gradle core/build.gradle native/build.gradle
           find app/src -type d -empty -delete
@@ -69,13 +67,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Box64 real (ptitSeb/box64) compilado com o NDK. Experimental: se falhar, o APK ainda é gerado,
-      # porém sem Box64 (o app informa "Box64 ausente"). O log fica nos Artifacts.
-      - name: Compilar Box64 (experimental)
-        id: box64
-        continue-on-error: true
-        shell: bash
-        run: bash native/scripts/build_box64.sh 2>&1 | tee native/box64-build.log
+      - name: Compilar Box64 (glibc ARM64, cross-compilação)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu libc6-arm64-cross cmake patchelf xz-utils
+          bash native/scripts/build_box64.sh
 
       - name: Compilar bibliotecas nativas e o aplicativo (APK ARM64)
         run: chmod +x gradlew && ./gradlew --no-daemon :app:assembleDebug
@@ -83,20 +79,6 @@ jobs:
       - name: Conferir ABI do APK
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          unzip -l "$APK" | grep -E "lib/.*\.so" || true
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libsubdroid_native.so"
-
-      - name: Publicar APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SubDroid-arm64-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      - name: Publicar log do Box64
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: box64-build-log
-          path: native/box64-build.log
-          if-no-files-found: ignore
+          unzip -l "$APK" | grep -E "lib/.*\.so|box64" || true
+          unzip -l "$APK" | grep -q "assets/box64-glibc.tar.xz"
+          unzip -l "$APK" | gr
