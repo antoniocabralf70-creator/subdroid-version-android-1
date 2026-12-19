@@ -2,14 +2,12 @@ package com.subdroid.app
 
 import android.animation.ObjectAnimator
 import android.content.Intent
-import android.graphics.Typeface
 import android.os.Bundle
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.subdroid.app.ui.*
-import com.subdroid.compat.CompatStatus
 import com.subdroid.compat.CompatibilityAdvisor
 import com.subdroid.compat.RuntimeManager
 import com.subdroid.core.library.GameScanner
@@ -42,11 +40,7 @@ class MainActivity : BaseActivity() {
         val menu = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val items = listOf<Pair<String, () -> Unit>>(
             "INICIAR JOGO" to ::startGame,
-            "SELECIONAR JOGO" to {
-                startActivityForResult(Intent(this, FileBrowserActivity::class.java)
-                    .putExtra(FileBrowserActivity.EXTRA_MODE, FileBrowserActivity.MODE_FOLDER)
-                    .putExtra(FileBrowserActivity.EXTRA_TITLE, "SELECIONAR PASTA DO JOGO"), REQ_PICK_GAME)
-            },
+            "SELECIONAR JOGO" to { pickFolderSystem(REQ_PICK_GAME) },
             "BIBLIOTECA" to { startActivity(Intent(this, LibraryActivity::class.java)) },
             "CONFIGURAÇÕES" to { startActivity(Intent(this, SettingsActivity::class.java)) },
             "CONTROLES" to { startActivity(Intent(this, ControlsActivity::class.java)) },
@@ -130,8 +124,6 @@ class MainActivity : BaseActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_PICK_GAME && resultCode == RESULT_OK) {
-            data?.getStringExtra(FileBrowserActivity.EXTRA_PATH)?.let { GameStore(this).select(it) }
-        }
+        if (requestCode == REQ_PICK_GAME) folderFromResult(resultCode, data)?.let { GameStore(this).select(it) }
     }
 }
