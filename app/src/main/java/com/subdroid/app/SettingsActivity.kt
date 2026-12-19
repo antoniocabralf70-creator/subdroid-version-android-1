@@ -71,14 +71,18 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun createPrefix() {
-        when (val plan = WineLauncher(this, RuntimeManager(this)).prefixInitPlan(s)) {
-            is LaunchPlan.Blocked -> toast(plan.reason)
-            is LaunchPlan.Ready -> {
-                val pid = WineLauncher(this, RuntimeManager(this)).spawn(plan.spec)
-                toast(if (pid > 0) "wineboot iniciado (pid $pid). Log: ${plan.spec.logFile.path}" else "Falha ao iniciar (código $pid).")
-                status.postDelayed({ refreshStatus() }, 15000)
+        status.text = "Preparando Box64 e criando prefixo…"
+        Thread {
+            val launcher = WineLauncher(this, RuntimeManager(this))
+            val msg = when (val plan = launcher.prefixInitPlan(s)) {
+                is LaunchPlan.Blocked -> plan.reason
+                is LaunchPlan.Ready -> {
+                    val pid = launcher.spawn(plan.spec)
+                    if (pid > 0) "wineboot iniciado (pid $pid). Log: ${plan.spec.logFile.path}" else "Falha ao iniciar (código $pid)."
+                }
             }
-        }
+            runOnUiThread { toast(msg); status.text = msg; status.postDelayed({ refreshStatus() }, 15000) }
+        }.start()
     }
 
     @Deprecated("Deprecated in Java")
